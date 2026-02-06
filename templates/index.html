@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Trend Predictor</title>
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+            padding: 40px;
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .subtitle {
+            color: #777;
+            font-size: 14px;
+        }
+        
+        .divider {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #667eea, transparent);
+            margin: 25px 0;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            color: #555;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+        
+        input[type="number"] {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+        
+        input[type="number"]:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        input[type="number"]:hover {
+            border-color: #c0c0c0;
+        }
+        
+        .btn-container {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+        
+        .btn-predict {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-predict:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-predict:active {
+            transform: translateY(0);
+        }
+        
+        .btn-reset {
+            background: #f5f5f5;
+            color: #555;
+        }
+        
+        .btn-reset:hover {
+            background: #e0e0e0;
+        }
+        
+        .result-container {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 12px;
+            display: none;
+            animation: slideIn 0.4s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .result-success {
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            border-left: 4px solid #00c853;
+        }
+        
+        .result-error {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            border-left: 4px solid #e17055;
+        }
+        
+        .result-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        .result-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #333;
+            margin: 10px 0;
+        }
+        
+        .result-message {
+            font-size: 13px;
+            color: #555;
+        }
+        
+        .loading {
+            pointer-events: none;
+            opacity: 0.6;
+            position: relative;
+        }
+        
+        .loading::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px;
+            height: 20px;
+            border: 3px solid white;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+        
+        @keyframes spin {
+            to {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #999;
+            font-size: 12px;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 25px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .btn-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📈 Stock Trend Predictor</h1>
+            <p class="subtitle">Predict closing prices with machine learning</p>
+        </header>
+        
+        <div class="divider"></div>
+        
+        <form id="predictionForm">
+            <div class="form-group">
+                <label for="open">Opening Price ($)</label>
+                <input type="number" id="open" step="0.01" placeholder="e.g., 150.25" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="high">Highest Price ($)</label>
+                <input type="number" id="high" step="0.01" placeholder="e.g., 155.80" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="low">Lowest Price ($)</label>
+                <input type="number" id="low" step="0.01" placeholder="e.g., 148.50" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="volume">Trading Volume</label>
+                <input type="number" id="volume" step="1" placeholder="e.g., 5000000" required>
+            </div>
+            
+            <div class="btn-container">
+                <button type="submit" class="btn-predict" id="predictBtn">Predict Price</button>
+                <button type="button" class="btn-reset" id="resetBtn">Clear</button>
+            </div>
+        </form>
+        
+        <div class="result-container" id="resultContainer">
+            <div class="result-title" id="resultTitle">Predicted Closing Price</div>
+            <div class="result-value" id="resultValue">$0.00</div>
+            <div class="result-message" id="resultMessage"></div>
+        </div>
+        
+        <footer>
+            Powered by Machine Learning
+        </footer>
+    </div>
+    
+    <script>
+        // Get DOM elements
+        const form = document.getElementById('predictionForm');
+        const predictBtn = document.getElementById('predictBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const resultContainer = document.getElementById('resultContainer');
+        const resultTitle = document.getElementById('resultTitle');
+        const resultValue = document.getElementById('resultValue');
+        const resultMessage = document.getElementById('resultMessage');
+        
+        // Form submission handler
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Get input values
+            const openPrice = parseFloat(document.getElementById('open').value);
+            const highPrice = parseFloat(document.getElementById('high').value);
+            const lowPrice = parseFloat(document.getElementById('low').value);
+            const volume = parseFloat(document.getElementById('volume').value);
+            
+            // Validate inputs
+            if (highPrice < lowPrice) {
+                showError('Highest price must be greater than lowest price');
+                return;
+            }
+            
+            if (highPrice < openPrice || lowPrice > openPrice) {
+                showError('Opening price should be between low and high prices');
+                return;
+            }
+            
+            // Show loading state
+            predictBtn.classList.add('loading');
+            predictBtn.textContent = '';
+            
+            try {
+                // Send prediction request
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        open: openPrice,
+                        high: highPrice,
+                        low: lowPrice,
+                        volume: volume
+                    })
+                });
+                
+                const data = await response.json();
+                
+                // Handle response
+                if (data.success) {
+                    showSuccess(data.predicted_close, data.message);
+                } else {
+                    showError(data.error || 'Prediction failed');
+                }
+            } catch (error) {
+                showError('Network error. Please check if the server is running.');
+            } finally {
+                // Remove loading state
+                predictBtn.classList.remove('loading');
+                predictBtn.textContent = 'Predict Price';
+            }
+        });
+        
+        // Reset button handler
+        resetBtn.addEventListener('click', function() {
+            form.reset();
+            resultContainer.style.display = 'none';
+        });
+        
+        // Show success result
+        function showSuccess(price, message) {
+            resultContainer.className = 'result-container result-success';
+            resultTitle.textContent = 'Predicted Closing Price';
+            resultValue.textContent = '$' + price.toFixed(2);
+            resultMessage.textContent = message;
+            resultContainer.style.display = 'block';
+        }
+        
+        // Show error result
+        function showError(errorMsg) {
+            resultContainer.className = 'result-container result-error';
+            resultTitle.textContent = 'Error';
+            resultValue.textContent = '⚠️';
+            resultMessage.textContent = errorMsg;
+            resultContainer.style.display = 'block';
+        }
+        
+        // Add sample data functionality (for testing)
+        document.addEventListener('keydown', function(e) {
+            // Press 'S' to fill sample data
+            if (e.key === 's' || e.key === 'S') {
+                document.getElementById('open').value = '150.25';
+                document.getElementById('high').value = '155.80';
+                document.getElementById('low').value = '148.50';
+                document.getElementById('volume').value = '5000000';
+            }
+        });
+    </script>
+</body>
+</html>
